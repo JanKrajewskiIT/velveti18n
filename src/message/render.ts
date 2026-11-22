@@ -1,4 +1,4 @@
-import type { JSX } from 'solid-js';
+import type { JSX } from '@solidjs/web';
 
 import type { Locale } from '../locale/locales';
 import { compileMessage, hasMessageSyntax } from './compile';

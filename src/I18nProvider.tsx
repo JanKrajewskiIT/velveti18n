@@ -1,4 +1,5 @@
-import { createEffect, createMemo, createSignal, type JSX, on, type ParentProps, untrack } from 'solid-js';
+import type { JSX } from '@solidjs/web';
+import { createEffect, createMemo, createSignal, type ParentProps, untrack } from 'solid-js';
 
 import { createI18nFunctions } from './createI18nFunctions';
 import { createEmptyComposedDictionaries } from './dictionary/define';
@@ -48,27 +49,27 @@ export const I18nProvider = (props: ParentProps<I18nProviderProps>): JSX.Element
     setActiveLocale(next);
   };
 
-  createEffect(() => {
-    const active = locale();
-    writeStoredLocaleValue(storageKey(), active);
-    setDocumentLanguage(active);
-  });
+  createEffect(
+    () => ({ active: locale(), key: storageKey() }),
+    ({ active, key }) => {
+      writeStoredLocaleValue(key, active);
+      setDocumentLanguage(active);
+    },
+  );
 
   createEffect(
-    on(
-      () => props.initialLocale,
-      (requested) => {
-        if (requested === undefined) {
-          return;
-        }
-        if (isSupportedLocale(requested)) {
-          setActiveLocale(requested);
-        } else {
-          warnOnce(`Ignoring unsupported initialLocale ${JSON.stringify(requested)}.`);
-        }
-      },
-      { defer: true },
-    ),
+    () => props.initialLocale,
+    (requested) => {
+      if (requested === undefined) {
+        return;
+      }
+      if (isSupportedLocale(requested)) {
+        setActiveLocale(requested);
+      } else {
+        warnOnce(`Ignoring unsupported initialLocale ${JSON.stringify(requested)}.`);
+      }
+    },
+    { defer: true },
   );
 
   const value: I18nContextValue = {
@@ -77,5 +78,5 @@ export const I18nProvider = (props: ParentProps<I18nProviderProps>): JSX.Element
     ...createI18nFunctions({ locale, lookupTemplate }),
   };
 
-  return <I18nContext.Provider value={value}>{props.children}</I18nContext.Provider>;
+  return <I18nContext value={value}>{props.children}</I18nContext>;
 };
